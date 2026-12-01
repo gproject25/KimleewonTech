@@ -19,7 +19,6 @@ import com.kimleewontech.order.dto.request.OrderCreateRequest;
 import com.kimleewontech.order.dto.response.OrderCreateResponse;
 import com.kimleewontech.order.entity.Order;
 import com.kimleewontech.order.entity.OrderItem;
-import com.kimleewontech.order.enums.OrderStatus;
 import com.kimleewontech.order.repository.OrderItemRepository;
 import com.kimleewontech.order.repository.OrderRepository;
 import com.kimleewontech.product.dto.info.ProductOrderInfo;
@@ -35,11 +34,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class OrderService {
-
-	// 진행 중인 주문 상태 (결제대기 ~ 배송중)
-	private static final List<OrderStatus> IN_PROGRESS_STATUSES = List.of(
-		OrderStatus.PENDING_PAYMENT, OrderStatus.ORDERED, OrderStatus.PREPARING,
-		OrderStatus.READY_TO_SHIP, OrderStatus.SHIPPING);
 
 	private final OrderRepository orderRepository;
 	private final OrderItemRepository orderItemRepository;
@@ -172,13 +166,4 @@ public class OrderService {
 		// TODO (2단계) payments READY → CANCELLED
 	}
 
-	/**
-	 * 회원에게 진행 중인 주문(결제대기 ~ 배송중)이 있는지 확인한다. (회원 탈퇴 · 관리자 회원 삭제에서 사용)
-	 *
-	 * @param userId 회원 ID
-	 * @return 진행 중인 주문이 하나라도 있으면 true
-	 */
-	public boolean hasOrderInProgress(Long userId) {
-		return orderRepository.existsByUserIdAndStatusIn(userId, IN_PROGRESS_STATUSES);
-	}
 }
