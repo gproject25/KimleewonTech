@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('상품 등록')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+    <a class="back" th:href="@{/admin/products}">← 상품 관리</a>
+    <div class="page-head"><h1 id="formTitle">상품 등록</h1></div>
+    <form id="productForm" class="card cols-2" novalidate data-mode="new">
+        <div>
+            <label class="field"><span>상품명</span>
+                <input name="name" type="text" placeholder="" autocomplete="off">
+                <small class="muted">1~100자</small>
+                <em class="err"></em>
+            </label>
+            <label class="field"><span>가격 (원)</span>
+                <input name="price" type="number" placeholder="" inputmode="numeric" autocomplete="off">
+                <em class="err"></em>
+            </label>
+            <label class="field"><span>재고 수량</span>
+                <input name="stock" type="number" placeholder="" inputmode="numeric" autocomplete="off">
+                <em class="err"></em>
+            </label>
+            <label class="field"><span>처음 상태</span>
+                <select name="status">
+                    <option value="ON_SALE">판매중</option>
+                    <option value="SOLDOUT">품절</option>
+                    <option value="DISCONTINUED">판매중단</option>
+                </select>
+                <small class="muted">등록 후에는 상품 관리 → 상태에서 바꿔요</small>
+                <em class="err"></em>
+            </label>
+        </div>
+        <div>
+            <label class="field"><span>상품 이미지 (선택)</span>
+                <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <small class="muted">JPG · PNG · WebP, 10MB 이하</small>
+                <img id="imagePreview" class="image-preview" alt="이미지 미리보기" hidden>
+                <em class="err"></em>
+            </label>
+            <label class="field"><span>설명 (선택)</span><textarea name="description" rows="4"></textarea><em
+                    class="err"></em></label>
+            <div class="btn-row">
+                <button class="btn primary" id="submit">등록하기</button>
+                <a class="btn" th:href="@{/admin/products}">취소</a></div>
+        </div>
+    </form>
+</main>
+<script type="module" th:src="@{/js/pages/admin/product-form.js}"></script>
+</body>
+</html>

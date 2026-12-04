@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('회원가입')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<section class="auth-card wide card">
+  <h1>회원가입</h1>
+  <form id="signupForm" class="cols-2" novalidate>
+    <div>
+    <label class="field"><span>이름</span>
+      <input name="name" type="text" placeholder="김스파" autocomplete="off">
+      <em class="err"></em>
+    </label>
+    <label class="field"><span>이메일</span>
+      <input name="email" type="email" placeholder="you@example.com" autocomplete="off">
+      <em class="err"></em>
+    </label>
+    <label class="field"><span>전화번호</span>
+      <input name="phone" type="tel" placeholder="01012345678" inputmode="numeric" autocomplete="off">
+      <small class="muted">숫자만 10~11자리</small>
+      <em class="err"></em>
+    </label>
+    </div>
+    <div>
+    <label class="field"><span>비밀번호</span>
+      <input name="password" type="password" placeholder="" autocomplete="off">
+      <small class="muted">8~20자, 영문·숫자·특수문자 포함</small>
+      <em class="err"></em>
+    </label>
+    <label class="field"><span>비밀번호 확인</span>
+      <input name="password2" type="password" placeholder="" autocomplete="off">
+      <em class="err"></em>
+    </label>
+      <button class="btn primary block lg" id="submit" disabled>가입하기</button>
+    </div>
+  </form>
+  <p class="muted center">이미 계정이 있나요? <a class="link" th:href="@{/login}">로그인</a></p>
+</section>
+</main>
+<script type="module" th:src="@{/js/pages/auth/signup.js}"></script>
+</body>
+</html>

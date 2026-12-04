@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('내 정보 변경')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<div class="page-head"><h1>내 정보 변경</h1></div>
+<div class="split">
+  <div class="card">
+    <div class="line"><span class="muted">이름</span><b id="meName">-</b></div>
+    <div class="line"><span class="muted">이메일</span><b id="meEmail">-</b></div>
+    <form id="editForm" class="mt" novalidate>
+    <label class="field"><span>전화번호</span>
+      <input name="phone" type="tel" placeholder="01012345678" inputmode="numeric" autocomplete="off">
+      <small class="muted">숫자만 10~11자리</small>
+      <em class="err"></em>
+    </label>
+    </form>
+  </div>
+  <aside class="card summary">
+    <p class="muted small">이름 · 이메일 · 비밀번호는 바꿀 수 없어요</p>
+    <button class="btn primary block" id="saveBtn">저장</button>
+    <a class="btn block" th:href="@{/mypage}">취소</a>
+  </aside>
+</div>
+</main>
+<script type="module" th:src="@{/js/pages/user/edit.js}"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('주문 관리')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+<div class="page-head"><h1>주문 관리</h1></div>
+<form class="toolbar" id="searchForm">
+  <input name="keyword" class="grow" placeholder="주문번호 · 회원 이메일">
+  <select name="status"></select>
+  <button class="btn">검색</button>
+</form>
+<div id="orderTable"><div class="loading"><span class="spinner"></span></div></div>
+<nav class="pager" id="pager"></nav>
+</main>
+<script type="module" th:src="@{/js/pages/admin/orders.js}"></script>
+</body>
+</html>

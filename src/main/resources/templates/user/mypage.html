@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('내 정보')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<div class="page-head"><h1>내 정보</h1></div>
+<div id="mypage"><div class="loading"><span class="spinner"></span></div></div>
+</main>
+<script type="module" th:src="@{/js/pages/user/mypage.js}"></script>
+</body>
+</html>

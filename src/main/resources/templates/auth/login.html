@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('로그인')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<section class="auth-card card">
+  <h1>로그인</h1>
+  <form id="loginForm" novalidate>
+    <label class="field"><span>이메일</span>
+      <input name="email" type="email" placeholder="you@example.com" autocomplete="off">
+      <em class="err"></em>
+    </label>
+    <label class="field"><span>비밀번호</span>
+      <input name="password" type="password" placeholder="" autocomplete="off">
+      <em class="err"></em>
+    </label>
+    <button class="btn primary block lg" id="submit">로그인</button>
+  </form>
+  <p class="muted center">처음이신가요? <a class="link" th:href="@{/signup}">회원가입</a></p>
+</section>
+</main>
+<script type="module" th:src="@{/js/pages/auth/login.js}"></script>
+</body>
+</html>

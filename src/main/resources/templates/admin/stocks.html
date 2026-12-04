@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('재고 관리')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+<div class="page-head"><h1>재고 관리</h1></div>
+<div class="segmented mb" id="stockFilter">
+  <a href="/admin/stocks?filter=all" data-f="all">전체</a>
+  <a href="/admin/stocks?filter=low" data-f="low">5개 이하</a>
+  <a href="/admin/stocks?filter=soldout" data-f="soldout">품절</a>
+</div>
+<div id="stockTable"><div class="loading"><span class="spinner"></span></div></div>
+<nav class="pager" id="pager"></nav>
+</main>
+<script type="module" th:src="@{/js/pages/admin/stocks.js}"></script>
+</body>
+</html>

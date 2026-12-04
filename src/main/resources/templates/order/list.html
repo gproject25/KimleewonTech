@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('주문 내역')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<div class="page-head"><h1>주문 내역</h1></div>
+<form class="toolbar" id="searchForm">
+  <input name="keyword" class="grow" placeholder="상품명 검색" maxlength="50">
+  <select name="status"></select>
+  <select name="period"></select>
+  <select name="sort">
+    <option value="LATEST">최신순</option>
+    <option value="OLDEST">오래된순</option>
+  </select>
+  <button class="btn">검색</button>
+</form>
+<div id="orderList"><div class="loading"><span class="spinner"></span></div></div>
+<nav class="pager" id="pager"></nav>
+</main>
+<script type="module" th:src="@{/js/pages/order/list.js}"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('페이지 없음')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+  <div class="empty">
+    <h1>404</h1>
+    <p>없는 페이지예요</p>
+    <a class="btn" th:href="@{/products}">상품 목록으로</a>
+  </div>
+</main>
+<script type="module" th:src="@{/js/pages/error.js}"></script>
+</body>
+</html>

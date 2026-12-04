@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('매출')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+<div class="page-head"><h1>매출</h1></div>
+<form class="toolbar" id="rangeForm">
+  <label class="inline">기간 <input type="date" name="from" required></label>
+  <span class="muted">~</span>
+  <input type="date" name="to" required>
+  <button class="btn primary">조회</button>
+</form>
+<div id="dashboard"><div class="loading"><span class="spinner"></span></div></div>
+</main>
+<script type="module" th:src="@{/js/pages/admin/dashboard.js}"></script>
+</body>
+</html>

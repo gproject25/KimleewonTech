@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('상품 관리')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+<div class="page-head"><h1>상품 관리</h1><a class="btn primary" th:href="@{/admin/products/new}">+ 상품 등록</a></div>
+<form class="toolbar" id="searchForm">
+  <input name="keyword" class="grow" placeholder="상품명 검색">
+  <select name="status"></select>
+  <select name="sort">
+    <option value="LATEST">최신순</option>
+    <option value="STOCK_ASC">재고 적은순</option>
+    <option value="PRICE_ASC">낮은 가격순</option>
+  </select>
+  <button class="btn">검색</button>
+</form>
+<div id="productTable"><div class="loading"><span class="spinner"></span></div></div>
+<nav class="pager" id="pager"></nav>
+</main>
+<script type="module" th:src="@{/js/pages/admin/products.js}"></script>
+</body>
+</html>

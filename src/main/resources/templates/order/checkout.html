@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('주문서')}"></head>
+<body th:data-store-id="${storeId}" th:data-channel-key="${channelKey}">
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+    <a class="back" th:href="@{/cart}">← 장바구니</a>
+    <div class="page-head"><h1>주문서</h1></div>
+    <div class="split">
+        <div class="card">
+            <h2>주문 상품</h2>
+            <div id="checkoutItems">
+                <div class="loading"><span class="spinner"></span></div>
+            </div>
+            <form id="checkoutForm" class="mt" novalidate>
+                <label class="field"><span>배송지</span>
+                    <input name="shippingAddress" type="text" placeholder="서울시 강남구 테헤란로 123, 4층" autocomplete="off">
+                    <em class="err"></em>
+                </label>
+            </form>
+        </div>
+        <aside class="card summary">
+            <div class="muted">결제 금액</div>
+            <div class="price-lg" id="checkoutTotal">-</div>
+            <button class="btn primary block lg" id="payBtn" disabled>결제하기</button>
+            <p class="muted small">결제창을 닫으면 주문은 결제대기로 남고, 30분 안에 결제하지 않으면 자동으로 만료돼요.</p>
+        </aside>
+    </div>
+</main>
+<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
+<script type="module" th:src="@{/js/pages/order/checkout.js}"></script>
+</body>
+</html>

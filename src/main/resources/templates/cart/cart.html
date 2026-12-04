@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('장바구니')}"></head>
+<body>
+<header th:replace="~{layout/header :: shopHeader}"></header>
+<main>
+<div class="page-head"><h1>장바구니</h1></div>
+<div id="cartBody"><div class="loading"><span class="spinner"></span></div></div>
+</main>
+<script type="module" th:src="@{/js/pages/cart/cart.js}"></script>
+</body>
+</html>

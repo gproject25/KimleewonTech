@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 사용: <head th:replace="~{layout/head :: head('화면 이름')}"></head> -->
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | KimleewonTech'">KimleewonTech</title>
+  <link rel="icon" th:href="@{/favicon.png}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+</html>

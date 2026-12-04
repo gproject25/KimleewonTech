@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('회원 관리')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main>
+<div class="page-head"><h1>회원 관리</h1><span class="muted small" id="superNote"></span></div>
+<form class="toolbar" id="searchForm">
+  <input name="keyword" class="grow" placeholder="이름 · 이메일 검색">
+  <button class="btn">검색</button>
+</form>
+<div id="userTable"><div class="loading"><span class="spinner"></span></div></div>
+<nav class="pager" id="pager"></nav>
+</main>
+<script type="module" th:src="@{/js/pages/admin/users.js}"></script>
+</body>
+</html>

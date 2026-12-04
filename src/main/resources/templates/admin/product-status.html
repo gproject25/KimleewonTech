@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('상품 상태 변경')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main th:data-id="${id}">
+<a class="back" th:href="@{/admin/products}">← 상품 관리</a>
+<div class="page-head"><h1>상품 상태 변경</h1></div>
+<div class="card narrow">
+  <div class="line"><span id="statusProduct">-</span><span id="statusCurrent"></span></div>
+  <div class="muted small mt">상태 선택</div>
+  <div class="segmented" id="statusPicker">
+    <button type="button" data-v="ON_SALE">판매중<small>ON_SALE</small></button>
+    <button type="button" data-v="SOLDOUT">품절<small>SOLDOUT</small></button>
+    <button type="button" data-v="DISCONTINUED">판매중단<small>DISCONTINUED</small></button>
+  </div>
+  <ul class="rules muted small">
+    <li>품절(SOLDOUT)은 "일시 품절": 재고가 추가되면 자동으로 판매중(ON_SALE)</li>
+    <li>판매중으로 바꿔도 재고가 0이면 서버가 품절로 저장</li>
+    <li>판매중단(DISCONTINUED)은 손님 목록 · 상세에서 숨기고 장바구니에서 빠짐 · 재고가 생겨도 자동 변경 없음 · 지난 주문에는 그대로 보임</li>
+  </ul>
+  <div class="btn-row"><button class="btn primary" id="saveBtn" disabled>저장</button><a class="btn" th:href="@{/admin/products}">취소</a></div>
+</div>
+</main>
+<script type="module" th:src="@{/js/pages/admin/product-status.js}"></script>
+</body>
+</html>
