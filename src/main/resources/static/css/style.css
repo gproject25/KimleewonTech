@@ -747,6 +747,22 @@ main {
     opacity: .55;
 }
 
+.cr-thumb {
+    display: block;
+    flex: none;
+    border-radius: 10px;
+    transition: transform .15s, box-shadow .15s;
+}
+
+.cr-thumb:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+
+.cr-name a:hover {
+    text-decoration: underline;
+}
+
 .cr-name {
     flex: 1;
     min-width: 0;

@@ -24,6 +24,9 @@ public class CartItemResponse {
 	// 품절이면 true (JSON 이름: soldOut)
 	private final boolean soldOut;
 
+	// 상품 대표 이미지 URL
+	private final String imageUrl;
+
 	// 엔티티 -> 응답 DTO 변환
 	public static CartItemResponse from(CartItem cartItem) {
 		Product product = cartItem.getProduct();
@@ -39,7 +42,8 @@ public class CartItemResponse {
 			product.getPrice(),
 			cartItem.getQuantity(),
 			subtotal,
-			soldOut
+			soldOut,
+			product.getImageUrl()
 		);
 	}
 }
