@@ -1,5 +1,6 @@
 package com.kimleewontech.product.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,24 @@ import com.kimleewontech.product.entity.Product;
 import com.kimleewontech.product.enums.ProductStatus;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
+
+	// 관리자 상품 상태 변경 조건부 UPDATE
+	@Modifying
+	@Query(value = "UPDATE products SET status = CASE "
+		+ " WHEN :status = 'ON_SALE' AND stock = 0 "
+		+ " THEN 'SOLDOUT' "
+		+ " ELSE :status "
+		+ " END, "
+		+ "updated_at = :now, "
+		+ "updated_by = COALESCE(:updatedBy, updated_by) "
+		+ " WHERE id = :productId "
+		+ " AND deleted_at IS NULL", nativeQuery = true)
+	int updateStatus(
+		@Param("productId") Long productId,
+		@Param("status") String status,
+		@Param("now") LocalDateTime now,
+		@Param("updatedBy") Long updatedBy
+	);
 
 	// 주문 생성 시 조건부 UPDATE로 상품 재고 차감
 	@Modifying

@@ -186,28 +186,38 @@ jobs:
 
           PARAMS=$(jq -n --arg image "$IMAGE" --rawfile script deploy.sh \
             '{commands: [("IMAGE=\($image)\n" + $script)]}')
+          
+          # ASG에서 InService 인스턴스 ID 조회
+          for i in $(seq 1 12); do
+            INSTANCE_IDS=$(aws autoscaling describe-auto-scaling-groups \
+              --auto-scaling-group-names "$ASG_NAME" \
+              --query "AutoScalingGroups[0].Instances[?LifecycleState=='InService'].InstanceId" \
+              --output text)
+            if [ -n "$INSTANCE_IDS" ] && [ "$INSTANCE_IDS" != "None" ]; then
+              break
+            fi
+            echo "Waiting for InService instances in $ASG_NAME..."
+            sleep 10
+          done
 
-          # ASG 이름 태그로 대상 지정 (인스턴스 ID가 바뀌어도 동작)
-          RESULT=$(aws ssm send-command \
-            --targets "Key=tag:aws:autoscaling:groupName,Values=$ASG_NAME" \
+          if [ -z "$INSTANCE_IDS" ] || [ "$INSTANCE_IDS" = "None" ]; then
+            echo "No InService instances found for ASG $ASG_NAME"
+            exit 1
+          fi
+          echo "Target instances: $INSTANCE_IDS"
+
+          # 인스턴스 ID로 직접 지정
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids $INSTANCE_IDS \
             --document-name "AWS-RunShellScript" \
             --parameters "$PARAMS" \
             --max-concurrency 1 \
             --max-errors 0 \
             --timeout-seconds 600 \
-            --query "Command.[CommandId, TargetCount]" \
+            --query "Command.CommandId" \
             --output text)
-
-          COMMAND_ID=$(echo "$RESULT" | cut -f1)
-          TARGET_COUNT=$(echo "$RESULT" | cut -f2)
-          echo "Deployment command: $COMMAND_ID (targets: $TARGET_COUNT)"
-
-          # 대상 인스턴스가 없으면 바로 실패
-          if [ "$TARGET_COUNT" = "0" ]; then
-            echo "No instances found for ASG $ASG_NAME"
-            exit 1
-          fi
-
+          echo "Deployment command: $COMMAND_ID"
+          
           # 모든 인스턴스가 끝날 때까지 대기 (최대 약 10분)
           for i in $(seq 1 120); do
             STATUSES=$(aws ssm list-command-invocations \

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/head :: head('주문 상세')}"></head>
+<body class="admin">
+<header th:replace="~{layout/header :: adminHeader}"></header>
+<main th:data-id="${id}">
+<a class="back" th:href="@{/admin/orders}">← 주문 관리</a>
+<div id="orderDetail"><div class="loading"><span class="spinner"></span></div></div>
+</main>
+<script type="module" th:src="@{/js/pages/admin/order-detail.js}"></script>
+</body>
+</html>

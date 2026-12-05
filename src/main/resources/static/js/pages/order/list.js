@@ -1,7 +1,7 @@
 // 11. 내 주문 목록 — GET /api/customer/orders
 import { api, list } from '../../common/api.js';
 import { initLayout } from '../../common/layout.js';
-import { $, $$, esc, won, oid, orderBadge, orderTitle, fmtDate, emptyHtml, errorHtml, pagerHtml, params, qs, go, options, ORDER_STATUS, ORDER_PERIOD } from '../../common/ui.js';
+import { $, $$, esc, won, oid, orderBadge, orderTitle, productThumb, fmtDate, emptyHtml, errorHtml, pagerHtml, params, qs, go, options, ORDER_STATUS, ORDER_PERIOD } from '../../common/ui.js';
 
 if (initLayout({ auth: true })) {
   const { keyword = '', status = '', period = 'THREE_MONTHS', sort = 'LATEST', page = '1' } = params();
@@ -20,7 +20,8 @@ if (initLayout({ auth: true })) {
     $('#orderList').innerHTML = arr.length
       ? `<div class="order-list">${arr.map((o) => `
           <a class="order-row card" href="/orders/${oid(o)}">
-            <div><div class="muted small">${fmtDate(o.createdAt)} · ${esc(o.orderNumber)}</div><div class="or-title">${esc(orderTitle(o))}</div></div>
+            ${o.orderItems?.length ? productThumb(o.orderItems[0], 'sm') : ''}
+            <div style="flex:1"><div class="muted small">${fmtDate(o.createdAt)} · ${esc(o.orderNumber)}</div><div class="or-title">${esc(orderTitle(o))}</div></div>
             <div class="or-right"><b>${won(o.totalAmount)}</b>${orderBadge(o.status)}</div>
           </a>`).join('')}</div>`
       : emptyHtml(keyword || status ? '조건에 맞는 주문이 없어요' : `최근 ${ORDER_PERIOD[period] || ''} 동안 주문이 없어요`);

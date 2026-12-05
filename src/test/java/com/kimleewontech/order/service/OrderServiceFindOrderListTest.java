@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -17,9 +18,9 @@ import org.springframework.data.domain.Pageable;
 
 import com.kimleewontech.common.exception.BusinessException;
 import com.kimleewontech.common.exception.ErrorCode;
+import com.kimleewontech.common.response.PageResponse;
 import com.kimleewontech.common.security.auth.AuthMember;
 import com.kimleewontech.order.dto.request.OrderSearchRequest;
-import com.kimleewontech.common.response.PageResponse;
 import com.kimleewontech.order.dto.response.OrderSummaryResponse;
 import com.kimleewontech.order.enums.OrderPeriod;
 import com.kimleewontech.order.repository.OrderItemRepository;
@@ -38,7 +39,7 @@ class OrderServiceFindOrderListTest {
 	private OrderService orderService;
 
 	private final AuthMember member = mock(AuthMember.class);
-	private final LocalDate today = LocalDate.now();
+	private final LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
 
 	private OrderSearchRequest request(OrderPeriod period, LocalDate startDate, LocalDate endDate) {
 		return new OrderSearchRequest(null, null, period, startDate, endDate, null, null, null);
@@ -76,7 +77,8 @@ class OrderServiceFindOrderListTest {
 			.willReturn(Page.empty());
 		given(orderItemRepository.findAllByOrder_IdInOrderByProduct_IdAsc(any())).willReturn(List.of());
 
-		PageResponse<OrderSummaryResponse> response = orderService.findOrderList(request(null, today.minusYears(5), today), member);
+		PageResponse<OrderSummaryResponse> response = orderService.findOrderList(
+			request(null, today.minusYears(5), today), member);
 
 		assertThat(response.getContent()).isEmpty();
 		assertThat(response.getCurrentPage()).isEqualTo(1);
@@ -94,7 +96,7 @@ class OrderServiceFindOrderListTest {
 		orderService.findOrderList(request, member);
 
 		then(orderRepository).should().findOrderList(any(), eq("50\\%\\_할인"), isNull(),
-			eq(startDate.atStartOfDay()), eq(today.plusDays(1).atStartOfDay()),
+			eq(startDate.atStartOfDay().minusHours(9)), eq(today.plusDays(1).atStartOfDay().minusHours(9)),
 			argThat((Pageable p) -> p.getPageNumber() == 1 && p.getPageSize() == 20));
 	}
 }

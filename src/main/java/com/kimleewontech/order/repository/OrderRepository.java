@@ -195,25 +195,27 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 		""")
 	SalesTotal sumRefunded(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-	// 매출 대시보드: 날짜별 결제 합계 (결제가 있는 날만, 날짜 순)
+	// 매출 대시보드: 날짜별 결제 합계 (한국 날짜 기준, 결제가 있는 날만, 날짜 순)
+	// DB는 UTC라서 +9시간(KST)으로 바꾼 뒤 날짜로 묶는다
 	@Query("""
-		SELECT CAST(o.paidAt AS LocalDate) AS salesDate,
+		SELECT CAST(FUNCTION('CONVERT_TZ', o.paidAt, '+00:00', '+09:00') AS LocalDate) AS salesDate,
 		       SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
 		FROM Order o
 		WHERE o.paidAt >= :start AND o.paidAt < :end
-		GROUP BY CAST(o.paidAt AS LocalDate)
-		ORDER BY CAST(o.paidAt AS LocalDate)
+		GROUP BY CAST(FUNCTION('CONVERT_TZ', o.paidAt, '+00:00', '+09:00') AS LocalDate)
+		ORDER BY CAST(FUNCTION('CONVERT_TZ', o.paidAt, '+00:00', '+09:00') AS LocalDate)
 		""")
 	List<DailySalesTotal> sumPaidByDate(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-	// 매출 대시보드: 날짜별 환불 합계 (환불이 있는 날만, 날짜 순)
+	// 매출 대시보드: 날짜별 환불 합계 (한국 날짜 기준, 환불이 있는 날만, 날짜 순)
+	// DB는 UTC라서 +9시간(KST)으로 바꾼 뒤 날짜로 묶는다
 	@Query("""
-		SELECT CAST(o.refundedAt AS LocalDate) AS salesDate,
+		SELECT CAST(FUNCTION('CONVERT_TZ', o.refundedAt, '+00:00', '+09:00') AS LocalDate) AS salesDate,
 		       SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
 		FROM Order o
 		WHERE o.refundedAt >= :start AND o.refundedAt < :end
-		GROUP BY CAST(o.refundedAt AS LocalDate)
-		ORDER BY CAST(o.refundedAt AS LocalDate)
+		GROUP BY CAST(FUNCTION('CONVERT_TZ', o.refundedAt, '+00:00', '+09:00') AS LocalDate)
+		ORDER BY CAST(FUNCTION('CONVERT_TZ', o.refundedAt, '+00:00', '+09:00') AS LocalDate)
 		""")
 	List<DailySalesTotal> sumRefundedByDate(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 

@@ -8,6 +8,7 @@ import com.kimleewontech.common.exception.ErrorCode;
 import com.kimleewontech.order.entity.Order;
 import com.kimleewontech.order.service.OrderService;
 import com.kimleewontech.payment.dto.info.PaymentGatewayInfo;
+import com.kimleewontech.payment.dto.info.WebhookProcessInfo;
 import com.kimleewontech.payment.dto.request.PaymentRefundRequest;
 import com.kimleewontech.payment.dto.response.PaymentConfirmResponse;
 import com.kimleewontech.payment.dto.response.PaymentRefundResponse;
@@ -15,6 +16,7 @@ import com.kimleewontech.payment.entity.Payment;
 import com.kimleewontech.payment.entity.Refund;
 import com.kimleewontech.payment.gateway.PaymentGateway;
 import com.kimleewontech.payment.service.PaymentService;
+import com.kimleewontech.payment.service.WebhookService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +28,7 @@ public class PaymentFacade {
 	private final OrderService orderService;
 	private final PaymentGateway paymentGateway;
 	private final TransactionTemplate transactionTemplate;
+	private final WebhookService webhookService;
 
 	// 기능
 	// 1. 결제 완료 확인
@@ -74,6 +77,67 @@ public class PaymentFacade {
 			// 2-4. 결제 READY → PAID + 결제수단, 결제 시각 저장
 			paymentService.completePayment(portonePaymentId, info.getMethod(), info.getPaidAt());
 		});
+	}
+
+	// 3. 포트원 웹훅 처리
+	public void processWebhook(String webhookId, String webhookTimestamp,
+		String webhookSignature, String body) {
+
+		// 웹훅 검증 및 처리에 필요한 정보 조회
+		WebhookProcessInfo webhookProcessInfo = webhookService.processWebhook(
+			webhookId, webhookTimestamp, webhookSignature, body);
+
+		// 처리 대상이 아닌 경우 종료
+		if (webhookProcessInfo == null) {
+			return;
+		}
+
+		// 웹훅 처리에 필요한 정보 추출
+		String eventType = webhookProcessInfo.getEventType();
+		String portonePaymentId = webhookProcessInfo.getPortonePaymentId();
+		Payment payment = webhookProcessInfo.getPayment();
+		PaymentGatewayInfo info = webhookProcessInfo.getPaymentGatewayInfo();
+
+		// 결제 완료 이벤트 처리
+		if ("Transaction.Paid".equals(eventType)) {
+
+			// 포트원 결제 상태 검증
+			if (!info.isPaid()) {
+				throw new BusinessException(ErrorCode.PAYMENT_NOT_PAID);
+			}
+
+			// 포트원 결제 금액 검증
+			if (!info.isAmountMatched(payment.getAmount())) {
+				throw new BusinessException(ErrorCode.AMOUNT_MISMATCH);
+			}
+
+			// 주문 및 결제 완료 공통 기능 호출
+			completeOrderAndPayment(
+				payment.getOrder().getId(), portonePaymentId, info);
+
+			// 변경된 결제 정보 재조회
+			Payment completedPayment = paymentService.findPayment(portonePaymentId);
+
+			// DB의 결제 완료 상태 확인
+			if (!completedPayment.isPaid()) {
+				throw new BusinessException(ErrorCode.PAYMENT_NOT_PAID);
+			}
+
+			// 처리 완료된 웹훅 이벤트 저장
+			webhookService.saveProcessedEvent(
+				webhookId, eventType, portonePaymentId, body);
+
+		} else if ("Transaction.Cancelled".equals(eventType)) {
+
+			// 포트원 결제 취소 상태 확인
+			if (!info.isCancelled()) {
+				return;
+			}
+
+			// 결제 취소 웹훅 이벤트 저장
+			webhookService.saveProcessedEvent(
+				webhookId, eventType, portonePaymentId, body);
+		}
 	}
 
 	// 환불 (명세 처리 순서 1 → 2 → 3)

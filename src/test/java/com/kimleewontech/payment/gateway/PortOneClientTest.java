@@ -33,7 +33,8 @@ class PortOneClientTest {
 	void setUp() {
 		RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
 		server = MockRestServiceServer.bindTo(builder).build();
-		portOneClient = new PortOneClient(builder.build(), new PortOneProperties("secret-test", STORE_ID));
+		portOneClient = new PortOneClient(builder.build(),
+			new PortOneProperties("secret-test", STORE_ID, "webhook-secret-test"));
 	}
 
 	@Test
@@ -62,7 +63,7 @@ class PortOneClientTest {
 		assertThat(info.isPaid()).isTrue();
 		assertThat(info.getAmount()).isEqualTo(10000L);
 		assertThat(info.getMethod()).isEqualTo("CARD");
-		assertThat(info.getPaidAt()).isEqualTo(LocalDateTime.of(2026, 12, 3, 10, 0));
+		assertThat(info.getPaidAt()).isEqualTo(LocalDateTime.of(2026, 12, 3, 1, 0));
 		server.verify();
 	}
 

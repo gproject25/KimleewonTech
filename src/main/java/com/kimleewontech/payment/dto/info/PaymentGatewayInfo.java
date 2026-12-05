@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 public class PaymentGatewayInfo {
 
 	private static final String PAID = "PAID";
+	private static final String CANCELLED = "CANCELLED";
 
 	private final String portonePaymentId;
 	private final String status;
@@ -26,6 +27,11 @@ public class PaymentGatewayInfo {
 	// Portone 기준으로 결제가 끝났는지
 	public boolean isPaid() {
 		return PAID.equals(status);
+	}
+
+	// Portone 기준으로 결제가 전체 취소되었는지
+	public boolean isCancelled() {
+		return CANCELLED.equals(status);
 	}
 
 	// DB 저장된 금액과 PortOne 금액이 같은지

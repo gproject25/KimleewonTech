@@ -68,6 +68,8 @@ public class SecurityConfig {
 				.permitAll()
 
 				// Api
+				.requestMatchers(HttpMethod.POST, "/api/payment/webhooks")
+				.permitAll()
 				.requestMatchers(HttpMethod.GET, "/actuator/health")
 				.permitAll()
 				.requestMatchers("/api/auth/signup", "/api/auth/login")

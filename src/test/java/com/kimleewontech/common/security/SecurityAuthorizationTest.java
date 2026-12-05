@@ -58,6 +58,7 @@ class SecurityAuthorizationTest {
 		"GET,    /api/customer/products,     NONE,    200",   // 비로그인도 상품 목록 조회 가능
 		"GET,    /api/customer/products/1,   NONE,    200",   // 비로그인도 상품 상세 조회 가능
 		"POST,   /api/customer/products,     NONE,    401",   // permitAll은 GET만 → POST는 로그인 필요
+		"POST,   /api/payment/webhooks,      NONE,    200",   // 웹훅은 로그인 없이 호출 가능
 
 		// USER
 		"GET,    /api/customer/users/me,     NONE,    401",   // 토큰 없음 → 인증 필요

@@ -1,6 +1,9 @@
 package com.kimleewontech.product.service;
 
+import java.time.LocalDateTime;
+
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -45,6 +48,7 @@ public class AdminProductService {
 	private final ImageStorage imageStorage;
 	private final TransactionTemplate transactionTemplate;
 	private final ApplicationEventPublisher eventPublisher;
+	private final AuditorAware<Long> auditorAware;
 
 	// 기능 : 관리자 상품 등록 (이미지 선택)
 	@Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -131,11 +135,20 @@ public class AdminProductService {
 	// 기능 : 관리자 상품 상태 변경 및 장바구니 정리
 	@Transactional
 	public ProductStatusUpdateResponse updateStatus(Long productId, ProductStatusUpdateRequest request) {
-		// 삭제되지 않은 상품 조회 및 존재하지 않을 경우 예외 처리
-		Product product = findProduct(productId);
+		// 상품 상태를 변경하는 회원 ID 조회
+		Long updatedBy = auditorAware.getCurrentAuditor().orElse(null);
 
-		// 상품 판매 상태 변경
-		product.updateStatus(request.getStatus());
+		// 조건부 UPDATE로 상품 상태 변경
+		int updatedRows = productRepository.updateStatus(
+			productId, request.getStatus().name(), LocalDateTime.now(), updatedBy);
+
+		// 상품이 존재하지 않거나 삭제된 경우 예외 처리
+		if (updatedRows == 0) {
+			throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+		}
+
+		// 변경된 상품 정보 조회
+		Product product = findProduct(productId);
 
 		// 판매 중단 상품은 모든 장바구니에서 제거
 		if (product.getStatus() == ProductStatus.DISCONTINUED) {

@@ -11,4 +11,5 @@ import lombok.RequiredArgsConstructor;
 public class PortOneProperties {
 	private final String apiSecret;
 	private final String storeId;
+	private final String webhookSecret;
 }

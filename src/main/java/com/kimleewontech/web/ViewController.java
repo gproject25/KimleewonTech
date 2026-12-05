@@ -131,6 +131,12 @@ public class ViewController {
 		return "admin/product-edit";
 	}
 
+	@GetMapping("/admin/orders/{id}")
+	public String adminOrderDetail(@PathVariable Long id, Model model) {
+		model.addAttribute("id", id);
+		return "admin/order-detail";
+	}
+
 	@GetMapping("/admin/products/{id}/status")
 	public String adminProductStatus(@PathVariable Long id, Model model) {
 		model.addAttribute("id", id);

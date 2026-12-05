@@ -2,7 +2,7 @@ package com.kimleewontech.payment.gateway;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class PortOneClient implements PaymentGateway {
 
-	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 	private static final String METHOD_PREFIX = "PaymentMethod";
 
 	private final RestClient portOneRestClient;
@@ -51,7 +50,7 @@ public class PortOneClient implements PaymentGateway {
 			response.getStatus(),
 			response.getAmount() == null ? null : response.getAmount().getTotal(),
 			toMethod(response.getMethod()),
-			toSeoulTime(response.getPaidAt())
+			toUtcTime(response.getPaidAt())
 		);
 	}
 
@@ -77,11 +76,11 @@ public class PortOneClient implements PaymentGateway {
 		return method.getType().replace(METHOD_PREFIX, "").toUpperCase();
 	}
 
-	// "2026-12-03T01:10:00Z" → 한국 시간 LocalDateTime
-	private LocalDateTime toSeoulTime(String paidAt) {
+	// "2026-12-03T01:10:00Z" → UTC LocalDateTime (서버 시간은 UTC로 통일)
+	private LocalDateTime toUtcTime(String paidAt) {
 		if (paidAt == null) {
 			return null;
 		}
-		return OffsetDateTime.parse(paidAt).atZoneSameInstant(SEOUL).toLocalDateTime();
+		return OffsetDateTime.parse(paidAt).withOffsetSameInstant(ZoneOffset.UTC).toLocalDateTime();
 	}
 }

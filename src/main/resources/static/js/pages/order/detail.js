@@ -18,6 +18,7 @@ import {
     oid,
     orderBadge,
     pathId,
+    productThumb,
     setFieldError,
     toast,
     won,
@@ -52,7 +53,7 @@ if (initLayout({auth: true})) {
       <div class="split">
         <div class="card">
           <h2>주문 상품</h2>
-          ${(o.orderItems || []).map((l) => `<div class="line"><span><a class="link-quiet" href="/products/${l.productId}">${esc(l.productName)}</a> × ${num(l.quantity)}</span><b>${won(l.unitPrice * l.quantity)}</b></div>`).join('')}
+          ${(o.orderItems || []).map((l) => `<div class="line">${productThumb(l, 'sm')}<span style="flex:1"><a class="link-quiet" href="/products/${l.productId}">${esc(l.productName)}</a> × ${num(l.quantity)}</span><b>${won(l.unitPrice * l.quantity)}</b></div>`).join('')}
           <div class="line total"><span>합계</span><b>${won(o.totalAmount)}</b></div>
           <h2 class="mt">배송지</h2>
           <p>${esc(o.shippingAddress || '-')}</p>

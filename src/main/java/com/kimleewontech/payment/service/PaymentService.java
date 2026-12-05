@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.kimleewontech.common.exception.BusinessException;
 import com.kimleewontech.common.exception.ErrorCode;
 import com.kimleewontech.order.entity.Order;
+import com.kimleewontech.payment.dto.info.PaymentOrderDetailedInfo;
+import com.kimleewontech.payment.dto.info.RefundOrderDetailedInfo;
 import com.kimleewontech.payment.entity.Payment;
 import com.kimleewontech.payment.entity.Refund;
 import com.kimleewontech.payment.repository.PaymentRepository;
@@ -74,5 +76,19 @@ public class PaymentService {
 	public Refund createRefund(Order order, String reason) {
 		Payment payment = findPaymentByOrderId(order.getId());
 		return refundRepository.save(Refund.create(order, payment.getAmount(), reason));
+	}
+
+	// 관리자 주문 상세에서 사용
+	public PaymentOrderDetailedInfo findOrderDetailedInfo(Long orderId) {
+		return paymentRepository.findByOrderId(orderId)
+			.map(PaymentOrderDetailedInfo::from)
+			.orElse(null);
+	}
+
+	// 관리자 주문 상세에서 사용
+	public RefundOrderDetailedInfo findRefundDetailedInfo(Long orderId) {
+		return refundRepository.findByOrder_Id(orderId)
+			.map(RefundOrderDetailedInfo::from)
+			.orElse(null);
 	}
 }

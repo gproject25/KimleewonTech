@@ -24,9 +24,9 @@ class OrderServiceFindSalesSummaryTest {
 
 	private static final LocalDate FROM = LocalDate.of(2026, 11, 1);
 	private static final LocalDate TO = LocalDate.of(2026, 11, 30);
-	// 11/1 ~ 11/30 조회 → 11/1 00:00 이상, 12/1 00:00 미만 (11/30 하루 전체 포함)
-	private static final LocalDateTime START = LocalDateTime.of(2026, 11, 1, 0, 0);
-	private static final LocalDateTime END = LocalDateTime.of(2026, 12, 1, 0, 0);
+	// 한국 11/1 0시 = UTC 10/31 15시, 한국 12/1 0시 = UTC 11/30 15시
+	private static final LocalDateTime START = LocalDateTime.of(2026, 10, 31, 15, 0);
+	private static final LocalDateTime END = LocalDateTime.of(2026, 11, 30, 15, 0);
 
 	@Mock
 	private OrderRepository orderRepository;

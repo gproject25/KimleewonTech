@@ -191,7 +191,8 @@ export const api = {
     admin: {
         dashboard: (from, to) => request('GET', '/api/admin/dashboards' + q({from, to})),
         orders: (o) => request('GET', '/api/admin/orders' + q(o)), // keyword, status, page, size
-        updateOrderStatus: (id, status) => request('PATCH', `/api/admin/orders/${id}/status`, {status}),
+        order: (id) => request('GET', `/api/admin/orders/${id}`),  // 추가: 주문 상세 { order, customer, payment, refund }
+        updateOrderStatus: (id) => request('PATCH', `/api/admin/orders/${id}/status`), // 수정: body 없음 (서버가 다음 단계로 변경)
         users: (o) => request('GET', '/api/admin/users' + q(o)),
         deleteUser: (userId) => request('DELETE', `/api/admin/users/${userId}`),
         appoint: (userId, adminLevel) => request('POST', '/api/admin/admins', {userId, adminLevel}),

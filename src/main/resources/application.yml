@@ -19,6 +19,8 @@ spring:
       hibernate:
         default_batch_fetch_size: 100
         format_sql: true
+        jdbc:
+          time_zone: UTC          # DB에 시각을 넘길 때 UTC 기준 (서버 시간과 통일)
 
   servlet:
     multipart:
