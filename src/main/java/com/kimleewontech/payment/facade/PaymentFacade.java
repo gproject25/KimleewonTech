@@ -6,6 +6,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.kimleewontech.common.exception.BusinessException;
 import com.kimleewontech.common.exception.ErrorCode;
 import com.kimleewontech.order.entity.Order;
+import com.kimleewontech.order.enums.OrderStatus;
 import com.kimleewontech.order.service.OrderService;
 import com.kimleewontech.payment.dto.info.PaymentGatewayInfo;
 import com.kimleewontech.payment.dto.info.WebhookProcessInfo;
@@ -140,7 +141,7 @@ public class PaymentFacade {
 		}
 	}
 
-	// 환불 (명세 처리 순서 1 → 2 → 3)
+	// 환불: 조회 → 환불 선점 → PortOne 취소 → DB 변경
 	public PaymentRefundResponse refund(Long memberId, PaymentRefundRequest request) {
 
 		// ===== 1. 조회 (락 없음) - 3, 4번 화살표 =====
@@ -153,11 +154,21 @@ public class PaymentFacade {
 			throw new BusinessException(ErrorCode.NOT_REFUNDABLE);
 		}
 
-		// ===== 2. PortOne 결제 취소 (트랜잭션 밖) - 5, 6번 화살표 =====
-		// 실패: PortOneClient가 502 던짐 -> 주문, 재고는 그대로
-		paymentGateway.cancelPayment(payment.getPortonePaymentId(), request.getReason());
+		// ===== 2. 환불 선점 (트랜잭션 1) =====
+		// 주문완료, 상품준비중 → 환불처리중. 그사이 관리자가 상태를 바꿨으면 409 (PortOne 호출 안 함)
+		OrderStatus previousStatus = order.getStatus();
+		orderService.requestRefund(order.getId(), previousStatus);
 
-		// ===== 3. 다시 조회 + DB 변경 (한 트랜잭션) - 7, 8번 화살표 =====
+		// ===== 3. PortOne 결제 취소 (트랜잭션 밖) =====
+		try {
+			paymentGateway.cancelPayment(payment.getPortonePaymentId(), request.getReason());
+		} catch (BusinessException e) {
+			// 실패하면 환불처리중 → 원래 상태로 되돌리고 502
+			orderService.cancelRefundRequest(order.getId(), previousStatus);
+			throw e;
+		}
+
+		// ===== 4. 다시 조회 + DB 변경 (트랜잭션 2) - 7, 8번 화살표 =====
 		// 아래 블록 안에서 하나라도 실패하면 블록 안의 저장이 전부 취소됨
 		Refund refund = transactionTemplate.execute(status -> {
 			// 7번: 주문 REFUNDED + refundedAt + 재고 복구

@@ -115,21 +115,32 @@ input, select, textarea, button {
     max-width: 1120px;
     margin: 0 auto;
     padding: 0 20px;
-    height: 62px;
+    height: 72px; /* 62px → 72px */
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 36px; /* 28px → 36px, 로고와 메뉴 사이 여유 */
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 800;
     font-size: 20px;
     letter-spacing: -.03em;
     white-space: nowrap;
 }
 
+.logo img {
+    height: 36px; /* 26px → 36px (가로 약 165px) */
+    width: auto;
+    display: block;
+}
+
 .logo b {
     color: var(--blue);
+    font-size: 13px;
+    letter-spacing: .04em;
 }
 
 .nav {
@@ -140,9 +151,10 @@ input, select, textarea, button {
 }
 
 .nav a {
-    padding: 8px 12px;
-    border-radius: 9px;
+    padding: 10px 14px; /* 8px 12px → 10px 14px */
+    border-radius: 10px;
     color: var(--muted);
+    font-size: 16px; /* 15px → 16px */
     font-weight: 600;
     white-space: nowrap;
 }
@@ -175,6 +187,10 @@ body.admin .topbar {
 
 body.admin .logo b {
     color: #8fb0ff;
+}
+
+body.admin .logo img {
+    filter: invert(1);
 }
 
 body.admin .nav a {
@@ -240,7 +256,7 @@ main {
 
 .summary {
     position: sticky;
-    top: 84px;
+    top: 94px; /* 84px → 94px (상단바가 10px 높아진 만큼) */
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -745,6 +761,22 @@ main {
 
 .cart-row.off {
     opacity: .55;
+}
+
+.cr-thumb {
+    display: block;
+    flex: none;
+    border-radius: 10px;
+    transition: transform .15s, box-shadow .15s;
+}
+
+.cr-thumb:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+
+.cr-name a:hover {
+    text-decoration: underline;
 }
 
 .cr-name {

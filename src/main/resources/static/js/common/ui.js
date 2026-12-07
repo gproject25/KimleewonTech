@@ -25,8 +25,16 @@ export const PHONE_RE = /^\d{10,11}$/; // 숫자만 10~11자리
 export const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,20}$/; // 8~20자, 영문·숫자·특수문자
 
 export const ORDER_STATUS = {
-    PENDING_PAYMENT: '결제대기', ORDERED: '주문완료', PREPARING: '상품준비중', READY_TO_SHIP: '배송준비중',
-    SHIPPING: '배송중', DELIVERED: '배송완료', CANCELLED: '주문취소', EXPIRED: '결제기한 만료', REFUNDED: '환불완료',
+    PENDING_PAYMENT: '결제대기',
+    ORDERED: '주문완료',
+    PREPARING: '상품준비중',
+    READY_TO_SHIP: '배송준비중',
+    SHIPPING: '배송중',
+    DELIVERED: '배송완료',
+    REFUND_REQUESTED: '환불처리중',
+    REFUNDED: '환불완료',
+    CANCELLED: '주문취소',
+    EXPIRED: '결제기한 만료',
 };
 export const ORDER_PERIOD = {
     ONE_MONTH: '1개월', THREE_MONTHS: '3개월', SIX_MONTHS: '6개월', ONE_YEAR: '1년',
@@ -35,8 +43,16 @@ export const ORDER_PERIOD = {
 export const PRODUCT_STATUS = {ON_SALE: '판매중', SOLDOUT: '품절', DISCONTINUED: '판매중단'};
 
 const ORDER_TONE = {
-    PENDING_PAYMENT: 'amber', ORDERED: 'blue', PREPARING: 'blue', READY_TO_SHIP: 'blue',
-    SHIPPING: 'green', DELIVERED: 'green', REFUNDED: 'gray', CANCELLED: 'gray', EXPIRED: 'gray',
+    PENDING_PAYMENT: 'amber',
+    ORDERED: 'blue',
+    PREPARING: 'blue',
+    READY_TO_SHIP: 'blue',
+    SHIPPING: 'green',
+    DELIVERED: 'green',
+    REFUND_REQUESTED: 'amber',
+    REFUNDED: 'gray',
+    CANCELLED: 'gray',
+    EXPIRED: 'gray',
 };
 const PRODUCT_TONE = {ON_SALE: 'green', SOLDOUT: 'gray', DISCONTINUED: 'red'};
 export const orderBadge = (s) => `<span class="badge ${ORDER_TONE[s] || 'gray'}">${esc(ORDER_STATUS[s] || s)}</span>`;

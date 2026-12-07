@@ -1,0 +1,115 @@
+name: AI Test Write
+on:
+  issues:
+    types: [ labeled ]
+
+concurrency:
+  group: ai-test-${{ github.event.issue.number }}
+
+jobs:
+  write:
+    if: github.event.label.name == 'agent-test-approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: chmod +x gradlew
+
+      - run: |
+          git config user.name "claude-test-agent"
+          git config user.email "claude-test-agent@users.noreply.github.com"
+
+      # 계획 단계 로그 가져오기 (AI Test Plan 이 올린 artifact)
+      - name: Download plan log
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "AI Test Plan" --limit 30 \
+            --json databaseId,displayTitle,conclusion \
+            --jq "[.[] | select(.displayTitle == \"${{ github.event.issue.title }}\" and .conclusion == \"success\")][0].databaseId // empty")
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n "agent-log-issue-$ISSUE-plan" -D /tmp/plan-log
+          fi
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            이슈 #${{ github.event.issue.number }} 의 승인된 테스트 계획대로 테스트를 작성하고 PR을 연다.
+
+            1. `gh issue view ${{ github.event.issue.number }} --comments` 로 이슈, 승인된 계획, 피드백 댓글을 읽는다.
+            2. test-writer 에이전트를 `run_in_background: false` 로 호출해 끝날 때까지 기다린다.
+               - 백그라운드로 실행하지 않는다.
+               - 결과를 받기 전에 작업을 끝내지 않는다.
+               - 이슈 번호 #${{ github.event.issue.number }}, 승인된 계획, 피드백을 넘긴다.
+            3. PR 본문은 `.github/pull_request_template_testagent.md` 형식을 따르고,
+               '리뷰어 체크리스트'는 체크하지 않는다.
+               "생성 정보"는 아래 내용을 그대로 쓴다:
+               - 설계: @${{ github.event.issue.user.login }} (이슈 #${{ github.event.issue.number }} 의 정책 / 기대 동작)
+               - 승인: @${{ github.event.sender.login }} (`agent-test-approved` 라벨 추가)
+               - 생성: test-writer (AI)
+               - 테스트 계획: #${{ github.event.issue.number }} 의 승인된 계획 댓글 기준
+               파일을 만들지 말고 아래 형식으로 실행한다:
+               gh pr create --base develop --title "[Test] ..." --body-file - <<'EOF'
+               (PR 본문)
+               EOF
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Agent,Read,Write,Edit,Glob,Grep,Bash(./gradlew:*),Bash(git:*),Bash(gh issue view:*),Bash(gh pr create:*)"
+
+      # 계획 + 작성 로그를 PR 브랜치에 커밋
+      - name: Attach agent log to PR
+        if: always()
+        run: |
+          BRANCH=$(git ls-remote --heads origin "refs/heads/test/$ISSUE-agent-*" | head -1 | sed 's#.*refs/heads/##')
+          if [ -z "$BRANCH" ]; then echo "PR 브랜치 없음 - 로그 첨부 생략"; exit 0; fi
+
+          mkdir -p /tmp/agent-log
+          cat /tmp/plan-log/*.log > /tmp/agent-log/plan.log 2>/dev/null || true
+          cat logs/agent/*.log    > /tmp/agent-log/write.log 2>/dev/null || true
+
+          git stash --include-untracked -q || true
+          git fetch -q origin "$BRANCH"
+          git checkout -q -B "$BRANCH" "origin/$BRANCH"
+
+          OUT="logs/agent/issue-$ISSUE.log"
+          mkdir -p logs/agent
+          {
+            echo "# 이슈 #$ISSUE 에이전트 작업 로그"
+            echo "## 계획 (test-planner)"; cat /tmp/agent-log/plan.log
+            echo ""
+            echo "## 작성 (test-writer)";  cat /tmp/agent-log/write.log
+          } > "$OUT"
+
+          git add -f "$OUT"
+          git commit -q -m "chore: 에이전트 작업 로그 추가 (#$ISSUE)" || { echo "변경 없음"; exit 0; }
+          git push -q origin "$BRANCH"
+
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh issue comment ${{ github.event.issue.number }} --body "⚠️ 테스트 생성에 실패했습니다. [실행 로그](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"

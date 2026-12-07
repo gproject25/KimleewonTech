@@ -7,6 +7,7 @@ public enum OrderStatus {
 	READY_TO_SHIP,   // 배송준비중
 	SHIPPING,        // 배송중
 	DELIVERED,       // 배송완료
+	REFUND_REQUESTED,// 환불처리중 (PG사 환불 진행 중, 관리자 상태 변경 불가)
 	REFUNDED,        // 환불완료
 	EXPIRED,         // 결제기한 만료 (결제대기 자동 취소)
 	CANCELLED;       // 주문취소

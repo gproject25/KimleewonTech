@@ -44,6 +44,7 @@ public enum ErrorCode {
 	ORDER_ADDRESS_NOT_EDITABLE(HttpStatus.CONFLICT, "ORDER_004", "배송 준비가 시작된 주문은 배송지를 변경할 수 없습니다."),
 	ORDER_NOT_CANCELLABLE(HttpStatus.CONFLICT, "ORDER_005", "결제대기 상태의 주문만 취소할 수 있습니다."),
 	ORDER_STATUS_NOT_UPDATABLE(HttpStatus.CONFLICT, "ORDER_006", "다음 단계로 변경할 수 없는 주문 상태입니다."),
+	ORDER_STATUS_CHANGED(HttpStatus.CONFLICT, "ORDER_007", "다른 처리로 주문 상태가 바뀌었습니다. 새로고침 후 다시 확인해 주세요."),
 
 	//결제
 	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "PAYMENT_001", "결제 정보를 찾을 수 없습니다."),

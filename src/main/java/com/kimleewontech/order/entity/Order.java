@@ -133,15 +133,6 @@ public class Order extends BaseEntity {
 		this.cancelledAt = LocalDateTime.now();
 	}
 
-	// 주문 상태 변경(주문완료 · 상품준비중 -> 환불완료)
-	public void refund() {
-		if (!isRefundable()) {
-			throw new BusinessException(ErrorCode.NOT_REFUNDABLE);
-		}
-		this.status = OrderStatus.REFUNDED;
-		this.refundedAt = LocalDateTime.now();
-	}
-
 	// 예: 20261129143052-482193650174 (27자)
 	private static String createOrderNumber() {
 		String dateTime = LocalDateTime.now().format(ORDER_NUMBER_DATE_FORMAT);
@@ -149,12 +140,12 @@ public class Order extends BaseEntity {
 		return dateTime + "-" + String.format("%012d", random);
 	}
 
-	// 주문 상태를 다음 단계로 변경 (주문완료 → 상품준비중 → 배송준비중 → 배송중 → 배송완료)
-	public void updateNextStatus() {
-		OrderStatus nextStatus = status.findNextStatus();
-		if (nextStatus == null) {
-			throw new BusinessException(ErrorCode.ORDER_STATUS_NOT_UPDATABLE);
+	// 환불완료: 환불 선점(환불처리중)된 주문만 가능
+	public void refund() {
+		if (status != OrderStatus.REFUND_REQUESTED) {
+			throw new BusinessException(ErrorCode.NOT_REFUNDABLE);
 		}
-		this.status = nextStatus;
+		this.status = OrderStatus.REFUNDED;
+		this.refundedAt = LocalDateTime.now();
 	}
 }

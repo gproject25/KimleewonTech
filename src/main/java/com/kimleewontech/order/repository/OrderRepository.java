@@ -128,6 +128,22 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 		+ "AND o.status = com.kimleewontech.order.enums.OrderStatus.PENDING_PAYMENT")
 	int cancelIfPending(@Param("orderId") Long orderId, @Param("now") LocalDateTime now);
 
+	/**
+	 * 주문 상태가 current일 때만 next로 바꾼다. (관리자 상태 변경 · 환불 선점 · 선점 되돌리기)
+	 *
+	 * <ul>
+	 *   <li>환불과 관리자 상태 변경이 동시에 들어와도 먼저 바꾼 쪽만 성공한다.</li>
+	 *   <li>벌크 UPDATE는 JPA Auditing을 거치지 않으므로 updatedAt을 직접 갱신한다.</li>
+	 * </ul>
+	 *
+	 * @return 1이면 변경 성공, 0이면 그사이 다른 처리로 상태가 바뀐 주문
+	 */
+	@Modifying(clearAutomatically = true)
+	@Query("UPDATE Order o SET o.status = :next, o.updatedAt = :now "
+		+ "WHERE o.id = :orderId AND o.status = :current")
+	int updateStatusIfCurrent(@Param("orderId") Long orderId, @Param("current") OrderStatus current,
+		@Param("next") OrderStatus next, @Param("now") LocalDateTime now);
+
 	// 회원에게 주어진 상태 중 하나인 주문이 있는지
 	boolean existsByUserIdAndStatusIn(Long userId, Collection<OrderStatus> statuses);
 

@@ -94,6 +94,7 @@ class AuthServiceTest {
 		// given
 		UserLoginRequest request = mock(UserLoginRequest.class);
 		given(request.getEmail()).willReturn("a@a.com");
+		given(request.getPassword()).willReturn("abcd123!");
 		given(userRepository.findByEmailAndDeletedAtIsNull("a@a.com")).willReturn(Optional.empty());
 
 		// when & then
@@ -102,6 +103,7 @@ class AuthServiceTest {
 			.extracting("errorCode")
 			.isEqualTo(ErrorCode.INVALID_CREDENTIALS);
 
+		then(passwordHasher).should().matches(any(RawPassword.class), any());
 		then(jwtProvider).should(never()).createAccessToken(any());
 	}
 

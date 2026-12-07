@@ -56,10 +56,11 @@ class OrderServiceRefundOrderTest {
 		return OrderItem.create(order, product, "상품" + productId, 10000L, quantity);
 	}
 
+	// 이름, 상태 변경: 이제 환불처리중(선점된) 주문만 환불완료가 됩니다.
 	@Test
-	void 주문완료_주문을_환불하면_환불완료가_되고_재고가_복구된다() {
-		// given: 주문완료 주문 + 주문 항목 2개
-		Order order = order(OrderStatus.ORDERED);
+	void 환불처리중_주문을_환불하면_환불완료가_되고_재고가_복구된다() {
+		// given: 환불처리중 주문 + 주문 항목 2개
+		Order order = order(OrderStatus.REFUND_REQUESTED);
 		given(orderRepository.findByIdAndUser_Id(ORDER_ID, USER_ID)).willReturn(Optional.of(order));
 		List<OrderItem> orderItems = List.of(orderItem(order, 100L, 2), orderItem(order, 200L, 3));
 		given(orderItemRepository.findAllByOrder_IdOrderByProduct_IdAsc(ORDER_ID)).willReturn(orderItems);
@@ -72,6 +73,18 @@ class OrderServiceRefundOrderTest {
 		assertThat(refundedOrder.getRefundedAt()).isNotNull();
 		then(productService).should().restoreStock(100L, 2);
 		then(productService).should().restoreStock(200L, 3);
+	}
+
+	// 환불처리중을 거치지 않은 주문(주문완료)은 바로 환불완료로 바꿀 수 없습니다.
+	@Test
+	void 환불_선점_없이_주문완료_주문을_환불완료로_바꿀_수_없다() {
+		given(orderRepository.findByIdAndUser_Id(ORDER_ID, USER_ID))
+			.willReturn(Optional.of(order(OrderStatus.ORDERED)));
+
+		assertThatThrownBy(() -> orderService.refundOrder(ORDER_ID, USER_ID))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode").isEqualTo(ErrorCode.NOT_REFUNDABLE);
+		then(productService).shouldHaveNoInteractions();
 	}
 
 	@Test

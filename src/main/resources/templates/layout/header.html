@@ -5,31 +5,36 @@
 <!-- 손님 화면 상단 메뉴: <header th:replace="~{layout/header :: shopHeader}"></header>
      (주의: ":: header"라고 쓰면 Thymeleaf가 <header> 태그 전부를 가져옴 → 메뉴 두 개가 보임) -->
 <header class="topbar" th:fragment="shopHeader">
-  <div class="topbar-in">
-    <a class="logo" th:href="@{/products}">SHOP</a>
-    <nav class="nav">
-      <a data-nav th:href="@{/products}">상품</a>
-      <a data-nav th:href="@{/cart}">장바구니</a>
-      <a data-nav th:href="@{/orders}">주문내역</a>
-      <a data-nav th:href="@{/mypage}">내정보</a>
-    </nav>
-    <div class="user-area" id="userArea"></div>
-  </div>
+    <div class="topbar-in">
+        <a class="logo" th:href="@{/products}">
+            <img th:src="@{/images/kimleewonlogo.svg}" alt="KimleewonTech">
+        </a>
+        <nav class="nav">
+            <a data-nav th:href="@{/products}">상품</a>
+            <a data-nav th:href="@{/cart}">장바구니</a>
+            <a data-nav th:href="@{/orders}">주문내역</a>
+            <a data-nav th:href="@{/mypage}">내정보</a>
+        </nav>
+        <div class="user-area" id="userArea"></div>
+    </div>
 </header>
 
 <!-- 관리자 화면 상단 메뉴: <body class="admin"> + <header th:replace="~{layout/header :: adminHeader}"></header> -->
 <header class="topbar" th:fragment="adminHeader">
-  <div class="topbar-in">
-    <a class="logo" th:href="@{/admin/dashboard}">SHOP <b>ADMIN</b></a>
-    <nav class="nav">
-      <a data-nav th:href="@{/admin/dashboard}">매출</a>
-      <a data-nav th:href="@{/admin/orders}">주문</a>
-      <a data-nav th:href="@{/admin/users}">회원</a>
-      <a data-nav th:href="@{/admin/stocks}">재고</a>
-      <a data-nav th:href="@{/admin/products}">상품</a>
-    </nav>
-    <div class="user-area" id="userArea"></div>
-  </div>
+    <div class="topbar-in">
+        <a class="logo" th:href="@{/admin/dashboard}">
+            <img th:src="@{/images/kimleewonlogo.svg}" alt="KimleewonTech">
+            <b>ADMIN</b>
+        </a>
+        <nav class="nav">
+            <a data-nav th:href="@{/admin/dashboard}">매출</a>
+            <a data-nav th:href="@{/admin/orders}">주문</a>
+            <a data-nav th:href="@{/admin/users}">회원</a>
+            <a data-nav th:href="@{/admin/stocks}">재고</a>
+            <a data-nav th:href="@{/admin/products}">상품</a>
+        </nav>
+        <div class="user-area" id="userArea"></div>
+    </div>
 </header>
 
 </body>

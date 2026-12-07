@@ -26,7 +26,7 @@ import com.kimleewontech.payment.entity.Refund;
 import com.kimleewontech.payment.gateway.PaymentGateway;
 import com.kimleewontech.payment.service.PaymentService;
 
-// 환불 전체 흐름: 조회 → PortOne 취소 → DB 변경 (PortOne은 가짜로 바꿔서 테스트)
+// 환불 전체 흐름: 조회 → 환불처리중으로 바꾸기 → PortOne 취소 → DB 변경 (PortOne은 가짜로 바꿔서 테스트)
 @ExtendWith(MockitoExtension.class)
 class PaymentFacadeRefundTest {
 
@@ -76,7 +76,8 @@ class PaymentFacadeRefundTest {
 	void 환불_가능하면_PortOne_취소_후_DB를_바꾸고_환불_결과를_돌려준다() {
 		// given: 주문완료 + 결제 PAID
 		Order order = givenOrderAndPayment(true, true);
-		given(order.getStatus()).willReturn(OrderStatus.REFUNDED);
+		// 첫 번째(원래 상태 기억)는 주문완료, 그다음(응답 만들 때)부터는 환불완료
+		given(order.getStatus()).willReturn(OrderStatus.ORDERED, OrderStatus.REFUNDED);
 
 		// TransactionTemplate 가짜: 넘겨받은 블록을 그대로 실행
 		given(transactionTemplate.execute(any()))
@@ -93,11 +94,14 @@ class PaymentFacadeRefundTest {
 		assertThat(response.getRefundAmount()).isEqualTo(30000L);
 		assertThat(response.getRefundedAt()).isNotNull();
 
-		// then: 순서 확인 - PortOne 취소(5번)가 DB 변경(7번)보다 먼저 (의사결정 5번)
-		InOrder inOrder = inOrder(paymentGateway, orderService);
+		// then: 순서 확인 - 환불처리중으로 바꾸기 → PortOne 취소 → DB 변경
+		InOrder inOrder = inOrder(orderService, paymentGateway);
+		inOrder.verify(orderService).requestRefund(ORDER_ID, OrderStatus.ORDERED);
 		inOrder.verify(paymentGateway).cancelPayment(PORTONE_PAYMENT_ID, REASON);
 		inOrder.verify(orderService).refundOrder(ORDER_ID, USER_ID);
 		then(paymentService).should().refundPayment(ORDER_ID); // 8번
+		// 성공했으니 되돌리기는 안합니다.
+		then(orderService).should(never()).cancelRefundRequest(any(), any());
 	}
 
 	@Test
@@ -125,10 +129,30 @@ class PaymentFacadeRefundTest {
 		then(paymentGateway).shouldHaveNoInteractions();
 	}
 
+	// 환불 확인 후 PortOne 호출 전에 관리자가 상태를 바꾼 경우: 환불처리중으로 못 바꾸니 돈이 나가지 않음
 	@Test
-	void PortOne_취소가_실패하면_502이고_DB는_바꾸지_않는다() {
+	void 조회한_뒤_관리자가_상태를_먼저_바꾸면_409이고_PortOne을_부르지_않는다() {
+		// given: 조회할 땐 상품준비중이라 환불 가능
+		Order order = givenOrderAndPayment(true, true);
+		given(order.getStatus()).willReturn(OrderStatus.PREPARING);
+		// 그사이 관리자가 배송준비중으로 바꿔서, 환불처리중으로 바꾸기가 0건 → NOT_REFUNDABLE
+		willThrow(new BusinessException(ErrorCode.NOT_REFUNDABLE))
+			.given(orderService).requestRefund(ORDER_ID, OrderStatus.PREPARING);
+
+		// when & then: 409, 돈이 나가지 않음 (PortOne 호출 X, DB 변경 X)
+		assertThatThrownBy(() -> paymentFacade.refund(USER_ID, request()))
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode").isEqualTo(ErrorCode.NOT_REFUNDABLE);
+		then(paymentGateway).shouldHaveNoInteractions();
+		then(transactionTemplate).shouldHaveNoInteractions();
+		then(orderService).should(never()).cancelRefundRequest(any(), any());
+	}
+
+	@Test
+	void PortOne_취소가_실패하면_502이고_원래_상태로_되돌린다() { // 이름 변경
 		// given: 환불 가능하지만 PortOne 취소 실패
-		givenOrderAndPayment(true, true);
+		Order order = givenOrderAndPayment(true, true);
+		given(order.getStatus()).willReturn(OrderStatus.ORDERED); // 원래 상태
 		willThrow(new BusinessException(ErrorCode.PAYMENT_CANCEL_FAILED))
 			.given(paymentGateway).cancelPayment(PORTONE_PAYMENT_ID, REASON);
 
@@ -138,5 +162,11 @@ class PaymentFacadeRefundTest {
 			.extracting("errorCode").isEqualTo(ErrorCode.PAYMENT_CANCEL_FAILED);
 		then(transactionTemplate).shouldHaveNoInteractions();
 		then(orderService).should(never()).refundOrder(any(), any());
+
+		// 환불처리중 → 주문완료로 되돌렸는지 (순서: 바꾸기 → PortOne 실패 → 되돌리기)
+		InOrder inOrder = inOrder(orderService, paymentGateway);
+		inOrder.verify(orderService).requestRefund(ORDER_ID, OrderStatus.ORDERED);
+		inOrder.verify(paymentGateway).cancelPayment(PORTONE_PAYMENT_ID, REASON);
+		inOrder.verify(orderService).cancelRefundRequest(ORDER_ID, OrderStatus.ORDERED);
 	}
 }

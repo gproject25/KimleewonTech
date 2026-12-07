@@ -18,6 +18,24 @@ repositories {
     mavenCentral()
 }
 
+// AI agent 테스트
+sourceSets {
+    testagent {
+        java.srcDir 'src/testagent/java'
+        resources.srcDir 'src/testagent/resources'
+        compileClasspath += sourceSets.main.output + sourceSets.test.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.test.output
+    }
+}
+
+configurations {
+    testagentImplementation.extendsFrom testImplementation
+    testagentRuntimeOnly.extendsFrom testRuntimeOnly
+    testagentCompileOnly.extendsFrom testCompileOnly                 // Lombok
+    testagentAnnotationProcessor.extendsFrom testAnnotationProcessor // Lombok
+}
+
+
 dependencies {
     //Spring Security
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -57,6 +75,14 @@ dependencies {
 }
 
 tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.register('testagent', Test) {
+    description = 'Runs agent-generated tests'
+    group = 'verification'
+    testClassesDirs = sourceSets.testagent.output.classesDirs
+    classpath = sourceSets.testagent.runtimeClasspath
     useJUnitPlatform()
 }
 

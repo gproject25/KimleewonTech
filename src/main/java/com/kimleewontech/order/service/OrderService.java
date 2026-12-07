@@ -379,6 +379,27 @@ public class OrderService {
 			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 	}
 
+	// 환불 선점: PG사 환불 전에 환불처리중으로 바꿔서, 그사이 관리자가 상태를 바꾸지 못하게 합니다.
+	@Transactional
+	public void requestRefund(Long orderId, OrderStatus currentStatus) {
+		int updatedRows = orderRepository.updateStatusIfCurrent(orderId, currentStatus, OrderStatus.REFUND_REQUESTED,
+			LocalDateTime.now());
+
+		// 0건 = 조회했을 때 상태와 지금 DB 상태가 다르다는 뜻 (누군가 먼저 바꿈)
+		// 예) 관리자가 배송준비중으로 변경함, 같은 환불 요청이 먼저 들어와 이미 환불처리중
+		// → PortOne을 부르기 전에 막아서 돈이 나가지 않게 함
+		if (updatedRows == 0) {
+			throw new BusinessException(ErrorCode.NOT_REFUNDABLE);
+		}
+	}
+
+	// 환불 되돌리기: PG사 환불이 실패하면 환불처리중 -> 원래 상태
+	@Transactional
+	public void cancelRefundRequest(Long orderId, OrderStatus previousStatus) {
+		orderRepository.updateStatusIfCurrent(
+			orderId, OrderStatus.REFUND_REQUESTED, previousStatus, LocalDateTime.now());
+	}
+
 	// 환불: PortOne 취소 성공 후 Facade가 호출
 	@Transactional
 	public Order refundOrder(Long orderId, Long userId) {
@@ -390,7 +411,7 @@ public class OrderService {
 		List<OrderItem> orderItems = orderItemRepository.findAllByOrder_IdOrderByProduct_IdAsc(orderId);
 
 		// 주문 REFUNDED + refundedAt
-		// 환불 가능 상태가 아니면 NOT_REFUNDABLE
+		// 환불처리중이 아니면 NOT_REFUNDABLE
 		order.refund();
 
 		// 재고 복구
@@ -482,12 +503,26 @@ public class OrderService {
 	}
 
 	// 관리자 주문 상태 변경: 한 단계씩만 (주문완료 → 상품준비중 → 배송준비중 → 배송중 → 배송완료)
+	// 조건부 UPDATE: 조회한 상태 그대로일 때만 변경 → 그사이 환불이 시작됐으면 409
 	@Transactional
 	public OrderStatusInfo updateOrderStatus(Long orderId) {
 		Order order = orderRepository.findById(orderId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
-		order.updateNextStatus();
-		return OrderStatusInfo.from(order);
+
+		OrderStatus current = order.getStatus();
+		OrderStatus next = current.findNextStatus();
+		if (next == null) {
+			throw new BusinessException(ErrorCode.ORDER_STATUS_NOT_UPDATABLE);
+		}
+
+		int updatedRows = orderRepository.updateStatusIfCurrent(orderId, current, next, LocalDateTime.now());
+		if (updatedRows == 0) {
+			throw new BusinessException(ErrorCode.ORDER_STATUS_CHANGED);
+		}
+
+		// clearAutomatically로 1차 캐시를 비웠으니 다시 조회하면 바뀐 값
+		return OrderStatusInfo.from(orderRepository.findById(orderId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND)));
 	}
 
 	/**

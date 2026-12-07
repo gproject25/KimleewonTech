@@ -21,6 +21,7 @@ import com.kimleewontech.user.dto.response.UserLoginResponse;
 import com.kimleewontech.user.entity.User;
 import com.kimleewontech.user.repository.UserRepository;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -34,8 +35,17 @@ public class AuthService {
 	private final AdminService adminService;
 	private final JwtProvider jwtProvider;
 
-	// 기능
+	// 회원 정보가 없을 때 비밀번호 비교해 사용할 고정 더미 해시
+	private EncodedPassword dummyPassword;
 
+	// 서버 시작 더미 해시를 1회 생성
+	@PostConstruct
+	void initDummyPassword() {
+		this.dummyPassword = passwordHasher.encode(RawPassword.of("dummy-password"));
+
+	}
+
+	// 기능
 	// 1. 회원가입
 	@Transactional
 	public UserCreateResponse createUser(UserCreateRequest request) {
@@ -65,25 +75,31 @@ public class AuthService {
 	public UserLoginResponse login(UserLoginRequest request) {
 
 		// 1. 이메일 회원 조회
-		User user = userRepository.findByEmailAndDeletedAtIsNull(request.getEmail())
-			.orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS));
+		Optional<User> foundUser = userRepository.findByEmailAndDeletedAtIsNull(request.getEmail());
 
-		// 2. 비밀번호 비교
+		// 2. 회원 정보가 없어도 더미 해시로 비밀번호 비교
+		if (foundUser.isEmpty()) {
+			passwordHasher.matches(RawPassword.of(request.getPassword()), dummyPassword);
+			throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
+		}
+		// 2-1. 예외가 없으면 정보 가져오기
+		User user = foundUser.get();
+
+		// 3. 비밀번호 비교
 		if (!passwordHasher.matches(RawPassword.of(request.getPassword()), user.getPassword())) {
-
 			throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
 		}
 
-		// 3. 관리자 등급 조회
+		// 4. 관리자 등급 조회
 		Optional<AdminLevel> adminLevel = adminService.findAdminLevel(user.getId());
 
-		// 4. 토큰 발급
+		// 5. 토큰 발급
 		AuthMember authMember = adminLevel
 			.map(level -> AuthMember.admin(user.getId(), level))
 			.orElse(AuthMember.user(user.getId()));
 		String accessToken = jwtProvider.createAccessToken(authMember);
 
-		// 5. 응답 변환
+		// 6. 응답 변환
 		return UserLoginResponse.of(accessToken, adminLevel.orElse(null));
 	}
 }

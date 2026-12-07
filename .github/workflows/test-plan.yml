@@ -1,0 +1,70 @@
+name: AI Test Plan
+on:
+  issues:
+    types: [ labeled ]
+
+concurrency:
+  group: ai-test-${{ github.event.issue.number }}
+
+jobs:
+  plan:
+    if: github.event.label.name == 'agent-test-plan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: develop
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            이슈 #${{ github.event.issue.number }} 의 테스트 계획을 세운다.
+
+            1. `gh issue view ${{ github.event.issue.number }} --comments` 로 이슈 내용과 이전 계획·피드백 댓글을 읽는다.
+            2. test-planner 에이전트를 `run_in_background: false` 로 호출해 결과가 나올 때까지 기다린다.
+               - 백그라운드로 실행하지 않는다.
+               - 결과를 받기 전에 작업을 끝내지 않는다.
+               - 대상 클래스와 피드백을 넘겨 테스트 케이스 표를 받는다.
+            3. 결과를 이슈 댓글로 남긴다. 파일을 만들지 말고 아래 형식으로 실행한다:
+               gh issue comment ${{ github.event.issue.number }} --body-file - <<'EOF'
+               (계획 내용)
+               EOF
+            4. 댓글 마지막에 아래 안내와 답변 양식을 넣는다. ❓ 번호는 위 계획의 번호와 맞춘다:
+
+               ---
+               검토 후 아래 양식을 복사해 새 댓글로 답하고 `agent-test-approved` 라벨을 추가하면 테스트 작성이 시작됩니다.
+               ```
+               ## ✅ 승인
+               ### ❓ 답변
+               1. 제안대로.
+               2. 제안대로.
+               ### ⚠️ 처리
+               - 이번 테스트 범위 밖.
+               ```
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Agent,Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue comment:*)"
+
+      # 계획 단계 로그를 올려 두고, AI Test Write 가 받아서 PR 에 함께 커밋한다
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-log-issue-${{ github.event.issue.number }}-plan
+          path: logs/agent/*.log
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh issue comment ${{ github.event.issue.number }} --body "⚠️ 테스트 계획 생성에 실패했습니다. [실행 로그](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
