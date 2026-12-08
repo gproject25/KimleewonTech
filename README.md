@@ -33,7 +33,7 @@ KimleewonTech는 컴퓨터 용품을 판매하는 온라인 쇼핑몰입니다.
 
 **개발 기간**: 2026.11.24 (화) ~ 2026.12.08 (화)
 
-**배포 주소**: <https://kimleewontech.click>
+**배포 주소**: <https://kimleewontech.click> (서비스 종료)
 
 ## 팀원 소개
 
